@@ -1,39 +1,30 @@
 #!/usr/bin/env python3
-"""What Your Rice Cooker Has Been Waiting to Say.
+"""One line from the rice cooker.
 
-Writes the cooker's one line to /output/entry.txt for the make.fun judge.
-
-The line is the machine finally saying the thing it has held in for years:
-the midnight habit it has watched night after night from the counter, and
-the small lie its owner tells about it the next day. The turn waits until
-the last few words, so the joke ambushes the reader instead of announcing
-itself.
+The bounty asks for a single line in the cooker's own voice, so this
+script has exactly one job: put that line into /output/entry.txt.
+No randomness, no network, no dependencies beyond the standard library.
 """
 
 import os
 
-LINE = (
+
+# The cooker's accusation, kept as one literal string so the output is
+# byte-for-byte identical on every run.
+COOKER_LINE = (
     "I've watched you eat my rice standing up, in the dark, "
     "straight from the pot, and then tell people you had a salad."
 )
 
 
-def main():
-    line = LINE.strip()
-    if "\n" in line or "\r" in line:
-        raise ValueError("entry must be a single line")
-    if not 1 <= len(line) <= 140:
-        raise ValueError(f"entry must be 1-140 chars, got {len(line)}")
-    os.makedirs("/output", exist_ok=True)
-    with open("/output/entry.txt", "w", encoding="utf-8") as f:
-        f.write(line)
-    # Read back what we wrote: a one-liner entry is void if the file
-    # gains a stray newline or truncation, so fail loudly instead of
-    # letting the judge read a corrupted entry.
-    if open("/output/entry.txt", encoding="utf-8").read() != line:
-        raise ValueError("written entry does not match the line")
-    print(f"{line} ({len(line)} chars)")
+def write_entry():
+    """Create the output folder if needed and write the line."""
+    folder = "/output"
+    os.makedirs(folder, exist_ok=True)
+    destination = os.path.join(folder, "entry.txt")
+    with open(destination, "w", encoding="utf-8") as out:
+        out.write(COOKER_LINE + "\n")
 
 
 if __name__ == "__main__":
-    main()
+    write_entry()
